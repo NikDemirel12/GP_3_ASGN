@@ -5,89 +5,78 @@ include("04_db_connect.php");
 $success = "";
 $error = "";
 
-// 1. Check session
+//URL block
 if(isset($_SESSION['user_id'])){
     $user_id = $_SESSION['user_id'];
+
 }else{
     header("Location: 02_login.php");
     exit();
 }
 
-// 2. Pastikan hanya Owner boleh access
+//Pastikan hanya Owner boleh access
 if($_SESSION['role'] == "owner"){
     $proceed = true;
+
 }else{
     header("Location: 02_login.php");
     exit();
 }
 
 
-// 3. Register New Manager
+//1. Register New Manager (data yang perlu isi)
 if(isset($_POST['register_manager'])){
-
     $full_name = trim($_POST['name']);
     $phone = trim($_POST['phone']);
-    $gender = "";
-
-    if(isset($_POST['gender'])){
-        $gender = trim($_POST['gender']);
-    }
-
+    $gender = trim($_POST['gender']);
     $birthday = trim($_POST['birthday']);
     $username = trim($_POST['username']);
     $password = trim($_POST['password']);
     $confirm_password = trim($_POST['confirm_password']);
 
-    // Check required fields
+    // Check isi detail ke tak
     if($full_name == "" OR $phone == "" OR $gender == "" OR
        $birthday == "" OR $username == "" OR
        $password == "" OR $confirm_password == ""){
 
+       //kalau tak isi
         $error = "Please fill in all required fields.";
 
     }else{
-
         // Check password
         if($password == $confirm_password){
 
             // Check username availability
             $check_sql = "SELECT * FROM user
                           WHERE username = '$username'";
-
             $check_result = mysqli_query($conn, $check_sql);
 
             if($check_result == false){
-
                 $error = "Error checking username.";
 
             }else{
-
                 $check_rows = mysqli_fetch_all($check_result, MYSQLI_ASSOC);
 
                 if(count($check_rows) > 0){
-
                     $error = "Username already exists.";
 
                 }else{
-
                     // Hash password
                     $hashed_password = password_hash($password, PASSWORD_DEFAULT);
 
-                    // Insert new Manager
+                    // Insert new Manager dalam database
                     $insert_sql = "INSERT INTO user
                     (full_name, phone, gender, birthday, username, password,
-                     role, status, is_first_login, created_by_user_id)
+                    role, status, is_first_login, created_by_user_id)
                     VALUES
                     ('$full_name', '$phone', '$gender', '$birthday',
                      '$username', '$hashed_password', 'manager',
                      'active', 1, '$user_id')";
 
                     if(mysqli_query($conn, $insert_sql)){
-
                         $success = "Manager registered successfully.";
 
                     }else{
-
                         $error = "Failed to register manager: " . mysqli_error($conn);
 
                     }
@@ -95,7 +84,6 @@ if(isset($_POST['register_manager'])){
             }
 
         }else{
-
             $error = "Password and Confirm Password do not match.";
 
         }
@@ -103,25 +91,21 @@ if(isset($_POST['register_manager'])){
 }
 
 
-// 4. Update Manager Status
+//Update Manager Status
 if(isset($_POST['update_status'])){
-
     $target_id = $_POST['target_user_id'];
     $new_status = $_POST['status'];
 
     if($new_status == "active" OR $new_status == "inactive"){
-
         $update_sql = "UPDATE user
                        SET status = '$new_status'
                        WHERE user_id = '$target_id'
                        AND role = 'manager'";
 
         if(mysqli_query($conn, $update_sql)){
-
             $success = "Manager status updated successfully.";
 
         }else{
-
             $error = "Failed to update manager status.";
 
         }
@@ -129,11 +113,10 @@ if(isset($_POST['update_status'])){
 }
 
 
-// 5. Retrieve all Manager records
+//2. all Manager records
 $sql = "SELECT * FROM user
         WHERE role = 'manager'
         ORDER BY user_id ASC";
-
 $result = mysqli_query($conn, $sql);
 
 if($result == false){
@@ -146,11 +129,11 @@ $managers = mysqli_fetch_all($result, MYSQLI_ASSOC);
 ?>
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manager Management - Sweet Box Bakery</title>
-</head>
-<body>
 
 <h1>Sweet Box Bakery</h1>
 <hr>
@@ -267,7 +250,7 @@ if($error != ""){
         <td><?php echo $managers[$i]['status']; ?></td>
 
         <td>
-            <form method="post" action="07_manager.php">
+            <form method="post" action="08_manager.php">
                 <input type="hidden" name="target_user_id"
                 value="<?php echo $managers[$i]['user_id']; ?>">
 

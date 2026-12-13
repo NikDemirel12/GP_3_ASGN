@@ -5,16 +5,29 @@ include("04_db_connect.php");
 $success = "";
 $error = "";
 
+//URL block
+if(isset($_SESSION['user_id'])){
+    $user_id = $_SESSION['user_id'];
 
+}else{
+    header("Location: 02_login.php");
+    exit();
+}
+
+//Pastikan hanya manager boleh access
+if($_SESSION['role'] == "manager"){
+    $proceed = true;
+
+}else{
+    header("Location: 02_login.php");
+    exit();
+}
 
 // 1. daftar Akaun Cashier
 if (isset($_POST['register_cashier'])) {
     $full_name = trim($_POST['name']);
     $phone = trim($_POST['phone']);
-    $gender = "";
-    if (isset($_POST['gender'])) {
-        $gender = trim($_POST['gender']);
-    }
+    $gender = trim($_POST['gender']);
     $birthday = trim($_POST['birthday']);
     $username = trim($_POST['username']);
     $password = trim($_POST['password']);
@@ -22,6 +35,7 @@ if (isset($_POST['register_cashier'])) {
 
     if ($full_name == "" || $phone == "" || $gender == "" || $birthday == "" || $username == "" || $password == "" || $confirm_password == "") {
         $error = "Please fill in all required fields.";
+
     } else {
         if ($password == $confirm_password) {
             // check username 
@@ -60,34 +74,31 @@ if(isset($_POST['update_status'])){
     $new_status = $_POST['status'];
 
     if($new_status == "active" OR $new_status == "inactive"){
-
         $update_sql = "UPDATE user
                        SET status = '$new_status'
                        WHERE user_id = '$target_id'
                        AND role = 'cashier'";
 
         if(mysqli_query($conn, $update_sql)){
-
             $success = "Cashier status updated successfully.";
 
         }else{
-
             $error = "Failed to update cashier status.";
 
         }
     }
 }
 
-
 $sql = "SELECT * FROM user WHERE role = 'cashier' ORDER BY user_id ASC";
 $result = mysqli_query($conn, $sql);
 $cashiers = mysqli_fetch_all($result, MYSQLI_ASSOC);
 ?>
 
-
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manage Cashiers - Sweet Box Bakery</title>
 </head>
 <body>

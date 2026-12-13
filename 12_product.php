@@ -4,7 +4,7 @@ include("04_db_connect.php");
 
 
 if (isset($_SESSION['user_id'])) {
-    $current_user_id = $_SESSION['user_id'];
+    $user_id = $_SESSION['user_id'];
 } else {
     header("Location: 02_login.php");
     exit();
@@ -14,6 +14,7 @@ if (isset($_SESSION['user_id'])) {
 $membership_rate = 5;
 $disc_sql = "SELECT * FROM discount_setting";
 $disc_result = mysqli_query($conn, $disc_sql);
+
 if ($disc_result) {
     $disc_rows = mysqli_fetch_all($disc_result, MYSQLI_ASSOC);
     if (count($disc_rows) > 0) {
@@ -23,12 +24,14 @@ if ($disc_result) {
 
 //cari product
 $search_product = "";
+
 if (isset($_POST['search_btn'])) {
     $search_product = trim($_POST['search_product']);
 }
 
 if ($search_product == "") {
     $sql = "SELECT * FROM product ORDER BY product_id ASC";
+
 } else {
     // kalau user cari guna kod, buang 'PRD' dan kosong
     $clean_id = str_ireplace("PRD", "", $search_product);
@@ -38,6 +41,7 @@ if ($search_product == "") {
         $sql = "SELECT * FROM product 
                 WHERE product_name LIKE '%$search_product%' 
                 ORDER BY product_id ASC";
+
     } else {
         $sql = "SELECT * FROM product 
                 WHERE product_name LIKE '%$search_product%' 
@@ -49,9 +53,12 @@ if ($search_product == "") {
 $result = mysqli_query($conn, $sql);
 $products = mysqli_fetch_all($result, MYSQLI_ASSOC);
 ?>
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Product Directory - Sweet Box Bakery</title>
 </head>
 <body>
@@ -69,6 +76,7 @@ $products = mysqli_fetch_all($result, MYSQLI_ASSOC);
                 <td><input type="text" name="search_product" value="<?php echo $search_product; ?>"></td>
             </tr>
         </table>
+
         <input type="submit" name="search_btn" value="Search">
         <input type="submit" name="show_all" value="Show All">
     </form>
@@ -85,6 +93,7 @@ $products = mysqli_fetch_all($result, MYSQLI_ASSOC);
             <th>Status</th>
             <th>Action</th>
         </tr>
+
         <?php
         if (count($products) > 0) {
             for ($i = 0; $i < count($products); $i++) {
@@ -101,18 +110,21 @@ $products = mysqli_fetch_all($result, MYSQLI_ASSOC);
             <td><?php echo $status_label; ?></td>
             <td>
                 <form method="post" action="13_product_add.php">
-                <input type="hidden" name="edit_id" value="<?php echo $products[$i]['product_id']; ?>">
-                <input type="submit" value="Edit">
+                    <input type="hidden" name="edit_id" value="<?php echo $products[$i]['product_id']; ?>">
+                    <input type="submit" value="Edit">
                 </form>
             </td>
         </tr>
+
         <?php
             }
         } else {
         ?>
+
         <tr>
             <td colspan="6">No product records found.</td>
         </tr>
+        
         <?php
         }
         ?>

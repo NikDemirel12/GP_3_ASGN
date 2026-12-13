@@ -3,7 +3,7 @@ session_start();
 include("04_db_connect.php");
 
 if (isset($_SESSION['user_id'])) {
-    $current_user_id = $_SESSION['user_id'];
+    $user_id = $_SESSION['user_id'];
 } else {
     header("Location: 02_login.php");
     exit();
@@ -35,6 +35,8 @@ if (isset($_POST['edit_id'])) {
     }
 }
 
+
+//validation
 if (isset($_POST['save_product'])) {
     
     $product_id = $_POST['product_id'];
@@ -44,19 +46,24 @@ if (isset($_POST['save_product'])) {
 
     if ($product_name == "") {
         $error = "Product name is required.";
+
     } elseif ($normal_price == "") {
         $error = "Unit price is required.";
+
     } elseif (is_numeric($normal_price) == false) {
         $error = "Unit price must be a valid number.";
+
     } elseif ($normal_price <= 0) {
         $error = "Unit price must be more than 0.";
     }
+
 
     if ($error == "") {
         
         if ($product_id == "") {
             $sql = "INSERT INTO product (product_name, normal_price) 
                     VALUES ('$product_name', '$normal_price')";
+
         } else {
             $sql = "UPDATE product SET 
                     product_name = '$product_name', 
@@ -64,10 +71,12 @@ if (isset($_POST['save_product'])) {
                     WHERE product_id = '$product_id'";
         }
 
+
         if (mysqli_query($conn, $sql)) {
 
             header("Location: 12_product.php");
             exit();
+
         } else {
             $error = "Database error: " . mysqli_error($conn);
         }
@@ -76,8 +85,10 @@ if (isset($_POST['save_product'])) {
 ?>
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sweet Box Bakery</title>
 </head>
 <body>
@@ -118,6 +129,7 @@ if (isset($_POST['save_product'])) {
     </form>
 
     <hr>
+
     <form method="post" action="12_product.php">
         <input type="submit" value="Back to Product Directory">
     </form>
