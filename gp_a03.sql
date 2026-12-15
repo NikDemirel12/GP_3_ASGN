@@ -2,10 +2,10 @@
 -- version 5.2.3
 -- https://www.phpmyadmin.net/
 --
--- Host: localhost
--- Generation Time: Dec 01, 2026 at 09:26 PM
--- Server version: 13.0.2-MariaDB
--- PHP Version: 8.5.12
+-- Host: localhost:3306
+-- Generation Time: Dec 15, 2026 at 04:52 PM
+-- Server version: 8.4.3
+-- PHP Version: 8.3.33
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -20,6 +20,8 @@ SET time_zone = "+00:00";
 --
 -- Database: `gp_a03`
 --
+CREATE DATABASE IF NOT EXISTS `gp_a03` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+USE `gp_a03`;
 
 -- --------------------------------------------------------
 
@@ -27,11 +29,12 @@ SET time_zone = "+00:00";
 -- Table structure for table `discount`
 --
 
+DROP TABLE IF EXISTS `discount`;
 CREATE TABLE `discount` (
-  `discount_id` int(11) NOT NULL,
+  `discount_id` int NOT NULL,
   `member_discount_rate` decimal(5,2) NOT NULL,
   `quantity_discount_rate` decimal(5,2) NOT NULL,
-  `minimum_quantity` int(11) NOT NULL,
+  `minimum_quantity` int NOT NULL,
   `gift_box_fee` decimal(10,2) NOT NULL,
   `card_surcharge_rate` decimal(5,2) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
@@ -49,11 +52,12 @@ INSERT INTO `discount` (`discount_id`, `member_discount_rate`, `quantity_discoun
 -- Table structure for table `discount_setting`
 --
 
+DROP TABLE IF EXISTS `discount_setting`;
 CREATE TABLE `discount_setting` (
-  `settings_id` int(11) NOT NULL,
+  `settings_id` int NOT NULL,
   `disc_rate` decimal(5,2) NOT NULL,
   `disc_name` varchar(20) NOT NULL,
-  `min_qty` int(11) DEFAULT NULL
+  `min_qty` int DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- --------------------------------------------------------
@@ -62,8 +66,9 @@ CREATE TABLE `discount_setting` (
 -- Table structure for table `login_log`
 --
 
+DROP TABLE IF EXISTS `login_log`;
 CREATE TABLE `login_log` (
-  `login_id` int(11) NOT NULL,
+  `login_id` int NOT NULL,
   `attempt_time` datetime NOT NULL,
   `username_entered` varchar(50) NOT NULL,
   `status` enum('success','failed') NOT NULL,
@@ -180,14 +185,15 @@ INSERT INTO `login_log` (`login_id`, `attempt_time`, `username_entered`, `status
 -- Table structure for table `member`
 --
 
+DROP TABLE IF EXISTS `member`;
 CREATE TABLE `member` (
-  `member_id` int(11) NOT NULL,
+  `member_id` int NOT NULL,
   `full_name` varchar(100) NOT NULL,
   `phone` varchar(15) NOT NULL,
   `gender` enum('male','female') NOT NULL,
   `email` varchar(100) DEFAULT NULL,
   `birthday` date DEFAULT NULL,
-  `registered_by_user_id` int(11) NOT NULL
+  `registered_by_user_id` int NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 --
@@ -206,8 +212,9 @@ INSERT INTO `member` (`member_id`, `full_name`, `phone`, `gender`, `email`, `bir
 -- Table structure for table `product`
 --
 
+DROP TABLE IF EXISTS `product`;
 CREATE TABLE `product` (
-  `product_id` int(11) NOT NULL,
+  `product_id` int NOT NULL,
   `product_name` varchar(100) NOT NULL,
   `normal_price` decimal(10,2) NOT NULL,
   `status` enum('active','inacitve') NOT NULL
@@ -229,11 +236,12 @@ INSERT INTO `product` (`product_id`, `product_name`, `normal_price`, `status`) V
 -- Table structure for table `sale`
 --
 
+DROP TABLE IF EXISTS `sale`;
 CREATE TABLE `sale` (
-  `sale_id` int(11) NOT NULL,
+  `sale_id` int NOT NULL,
   `sale_datetime` datetime NOT NULL,
-  `cashier_user_id` int(11) NOT NULL,
-  `member_id` int(11) DEFAULT NULL,
+  `cashier_user_id` int NOT NULL,
+  `member_id` int DEFAULT NULL,
   `gift_box` tinyint(1) NOT NULL,
   `payment_method` enum('cash','online transfer','credit card') NOT NULL,
   `quantity_discount_rate` decimal(5,2) NOT NULL
@@ -263,13 +271,14 @@ INSERT INTO `sale` (`sale_id`, `sale_datetime`, `cashier_user_id`, `member_id`, 
 -- Table structure for table `sale_item`
 --
 
+DROP TABLE IF EXISTS `sale_item`;
 CREATE TABLE `sale_item` (
-  `sale_item_id` int(11) NOT NULL,
-  `sale_id` int(11) NOT NULL,
-  `product_id` int(11) NOT NULL,
+  `sale_item_id` int NOT NULL,
+  `sale_id` int NOT NULL,
+  `product_id` int NOT NULL,
   `product_name` varchar(100) NOT NULL,
   `unit_price` decimal(10,2) NOT NULL,
-  `quantity` int(11) NOT NULL
+  `quantity` int NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 --
@@ -312,8 +321,9 @@ INSERT INTO `sale_item` (`sale_item_id`, `sale_id`, `product_id`, `product_name`
 -- Table structure for table `user`
 --
 
+DROP TABLE IF EXISTS `user`;
 CREATE TABLE `user` (
-  `user_id` int(11) NOT NULL,
+  `user_id` int NOT NULL,
   `full_name` varchar(100) NOT NULL,
   `phone` varchar(15) NOT NULL,
   `gender` enum('male','female') NOT NULL,
@@ -323,7 +333,7 @@ CREATE TABLE `user` (
   `role` enum('owner','manager','cashier') NOT NULL,
   `status` enum('active','inactive') NOT NULL,
   `is_first_login` tinyint(1) NOT NULL,
-  `created_by_user_id` int(11) DEFAULT NULL
+  `created_by_user_id` int DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 --
@@ -410,49 +420,49 @@ ALTER TABLE `user`
 -- AUTO_INCREMENT for table `discount`
 --
 ALTER TABLE `discount`
-  MODIFY `discount_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `discount_id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `discount_setting`
 --
 ALTER TABLE `discount_setting`
-  MODIFY `settings_id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `settings_id` int NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `login_log`
 --
 ALTER TABLE `login_log`
-  MODIFY `login_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=99;
+  MODIFY `login_id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=99;
 
 --
 -- AUTO_INCREMENT for table `member`
 --
 ALTER TABLE `member`
-  MODIFY `member_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `member_id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT for table `product`
 --
 ALTER TABLE `product`
-  MODIFY `product_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `product_id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT for table `sale`
 --
 ALTER TABLE `sale`
-  MODIFY `sale_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
+  MODIFY `sale_id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
 
 --
 -- AUTO_INCREMENT for table `sale_item`
 --
 ALTER TABLE `sale_item`
-  MODIFY `sale_item_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=29;
+  MODIFY `sale_item_id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=29;
 
 --
 -- AUTO_INCREMENT for table `user`
 --
 ALTER TABLE `user`
-  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+  MODIFY `user_id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
 -- Constraints for dumped tables
@@ -462,27 +472,27 @@ ALTER TABLE `user`
 -- Constraints for table `member`
 --
 ALTER TABLE `member`
-  ADD CONSTRAINT `member_ibfk_1` FOREIGN KEY (`registered_by_user_id`) REFERENCES `user` (`user_id`) ON DELETE NO ACTION ON UPDATE CASCADE;
+  ADD CONSTRAINT `member_ibfk_1` FOREIGN KEY (`registered_by_user_id`) REFERENCES `user` (`user_id`) ON UPDATE CASCADE;
 
 --
 -- Constraints for table `sale`
 --
 ALTER TABLE `sale`
-  ADD CONSTRAINT `sale_ibfk_1` FOREIGN KEY (`cashier_user_id`) REFERENCES `user` (`user_id`) ON DELETE NO ACTION ON UPDATE CASCADE,
+  ADD CONSTRAINT `sale_ibfk_1` FOREIGN KEY (`cashier_user_id`) REFERENCES `user` (`user_id`) ON UPDATE CASCADE,
   ADD CONSTRAINT `sale_ibfk_2` FOREIGN KEY (`member_id`) REFERENCES `member` (`member_id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 --
 -- Constraints for table `sale_item`
 --
 ALTER TABLE `sale_item`
-  ADD CONSTRAINT `sale_item_ibfk_1` FOREIGN KEY (`sale_id`) REFERENCES `sale` (`sale_id`) ON DELETE NO ACTION ON UPDATE CASCADE,
-  ADD CONSTRAINT `sale_item_ibfk_2` FOREIGN KEY (`product_id`) REFERENCES `product` (`product_id`) ON DELETE NO ACTION ON UPDATE CASCADE;
+  ADD CONSTRAINT `sale_item_ibfk_1` FOREIGN KEY (`sale_id`) REFERENCES `sale` (`sale_id`) ON UPDATE CASCADE,
+  ADD CONSTRAINT `sale_item_ibfk_2` FOREIGN KEY (`product_id`) REFERENCES `product` (`product_id`) ON UPDATE CASCADE;
 
 --
 -- Constraints for table `user`
 --
 ALTER TABLE `user`
-  ADD CONSTRAINT `user_ibfk_1` FOREIGN KEY (`created_by_user_id`) REFERENCES `user` (`user_id`) ON DELETE NO ACTION ON UPDATE CASCADE;
+  ADD CONSTRAINT `user_ibfk_1` FOREIGN KEY (`created_by_user_id`) REFERENCES `user` (`user_id`) ON UPDATE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
