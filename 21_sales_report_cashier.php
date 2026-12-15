@@ -36,10 +36,13 @@ $year_result = mysqli_query($conn, $year_sql);
 $year = mysqli_fetch_all($year_result, MYSQLI_ASSOC);
 
 
-$selected_member = "";
+$selected_member = "all";
 $selected_month = "all";
 $selected_year = "all";
 
+$member_sql = "SELECT member_id, full_name, phone FROM member ORDER BY full_name";
+$member_result = mysqli_query($conn, $member_sql);
+$members = mysqli_fetch_all($member_result, MYSQLI_ASSOC);
 
 $sql = "SELECT sale.*,
         member.full_name,
@@ -57,13 +60,13 @@ $sql = "SELECT sale.*,
 $where = " WHERE sale.cashier_user_id = '$user_id'";
 
 if (isset($_POST['filter'])) {
-    $selected_member = trim($_POST['member']);
+    $selected_member = $_POST['member'];
     $selected_month = $_POST['month'];
     $selected_year = $_POST['year'];
 
-    if ($selected_member == "") {
+    if ($selected_member == "all") {
     } else {
-        $where = $where . " AND (member.full_name = '$selected_member' OR member.phone = '$selected_member')";
+        $where = $where . " AND sale.member_id = '$selected_member'";
     }
 
     if ($selected_month == "all") {
@@ -134,7 +137,16 @@ for ($i = 0; $i < count($sales_list); $i++) {
         <table border="1" cellpadding="6" cellspacing="0">
             <tr>
                 <td>Member</td>
-                <td><input type="text" name="member" value="<?php echo $selected_member; ?>" placeholder="Member Name / Phone"></td>
+                <td>
+                <select name = "member">
+                    <option value="all">All</option>
+                    <?php for ($i=0; $i < count($members); $i++) {?>
+                    <option value="<?php echo $members[$i]['member_id']; ?>" <?php if ($selected_member == $members[$i]['member_id']) { echo "selected"; } ?>>
+                    <?php echo $members[$i]['full_name'];?>
+                    </option>
+                    <?php } ?>
+                </select>
+                </td>
             </tr>
             <tr>
                 <td>Month</td>
