@@ -63,19 +63,24 @@ if (isset($_POST['register_member'])) {
 }
 
 
-$search_phone = "";
-if (isset($_POST['search_member'])) {
-    $search_phone = trim($_POST['search_phone']);
-}
+$member_sql = "SELECT * FROM member ORDER BY member_id ASC";
+$member_result = mysqli_query($conn, $member_sql);
+$all_members = mysqli_fetch_all($member_result, MYSQLI_ASSOC);
 
-if ($search_phone == "") {
-    $sql = "SELECT * FROM member ORDER BY member_id ASC";
-} else {
-    $sql = "SELECT * FROM member WHERE phone LIKE '%$search_phone%' ORDER BY member_id ASC";
-}
 
-$result = mysqli_query($conn, $sql);
-$members = mysqli_fetch_all($result, MYSQLI_ASSOC);
+$selected_member = "";
+$members = [];
+
+if (isset($_POST['filter_member'])) {
+    $selected_member = $_POST['member'];
+
+    if ($selected_member == "") {
+    } else {
+        $sql = "SELECT * FROM member WHERE member_id = '$selected_member'";
+        $result = mysqli_query($conn, $sql);
+        $members = mysqli_fetch_all($result, MYSQLI_ASSOC);
+    }
+}
 ?>
 <!DOCTYPE html>
 <html>
@@ -98,60 +103,57 @@ $members = mysqli_fetch_all($result, MYSQLI_ASSOC);
     }
     ?>
 
-    <h3>Search Member</h3>
+   <h3>Search Member</h3>
     <form method="post" action="15_member.php">
         <table border="1">
             <tr>
-                <td>Search by Phone Number</td>
-                <td><input type="tel" name="search_phone" value="<?php echo $search_phone; ?>"></td>
+                <td>Member</td>
+                <td>
+                    <select name="member">
+                        <option value="">-- Select Member --</option>
+                        <?php for ($i = 0; $i < count($all_members); $i++) { 
+                            $m_code = "MEM" . str_pad($all_members[$i]['member_id'], 6, "0", STR_PAD_LEFT);
+                        ?>
+                            <option value="<?php echo $all_members[$i]['member_id']; ?>" <?php if ($selected_member == $all_members[$i]['member_id']) { echo "selected"; } ?>>
+                                <?php echo $m_code . " - " . $all_members[$i]['full_name'] . " (" . $all_members[$i]['phone'] . ")"; ?>
+                            </option>
+                        <?php } ?>
+                    </select>
+                </td>
             </tr>
         </table>
-        <input type="submit" name="search_member" value="Search Member">
-        <input type="submit" name="show_all" value="Show All">
+        <input type="submit" name="filter_member" value="Filter">
     </form>
 
-    <hr>
-
-    <h3>Membership Directory</h3>
-    <table border="1">
-        <tr>
-            <th>Member ID</th>
-            <th>Name</th>
-            <th>Phone Number</th>
-            <th>Email</th>
-            <th>Action</th>
-        </tr>
-        <?php
-        if (count($members) > 0) {
-            for ($i = 0; $i < count($members); $i++) {
+    <?php if (count($members) > 0) { ?>
+        <br>
+        <table border="1">
+            <tr>
+                <th>Member ID</th>
+                <th>Name</th>
+                <th>Phone Number</th>
+                <th>Email</th>
+                <th>Action</th>
+            </tr>
+            <?php for ($i = 0; $i < count($members); $i++) {
                 $member_code = "MEM" . str_pad($members[$i]['member_id'], 6, "0", STR_PAD_LEFT);
-        ?>
-        <tr>
-            <td><?php echo $member_code; ?></td>
-            <td><?php echo $members[$i]['full_name']; ?></td>
-            <td><?php echo $members[$i]['phone']; ?></td>
-            <td><?php echo $members[$i]['email']; ?></td>
-            <td>
-                <form method="post" action="16_member_edit.php">
-                    <input type="hidden" name="member_id" value="<?php echo $members[$i]['member_id']; ?>">
-                    <input type="submit" value="Edit">
-                </form>
-            </td>
-        </tr>
-        <?php
-            }
-        } else {
-        ?>
-        <tr>
-            <td colspan="5">No member records found.</td>
-        </tr>
-        <?php
-        }
-        ?>
-    </table>
-
-    <hr>
-
+            ?>
+            <tr>
+                <td><?php echo $member_code; ?></td>
+                <td><?php echo $members[$i]['full_name']; ?></td>
+                <td><?php echo $members[$i]['phone']; ?></td>
+                <td><?php echo $members[$i]['email']; ?></td>
+                <td>
+                    <form method="post" action="16_member_edit.php">
+                        <input type="hidden" name="member_id" value="<?php echo $members[$i]['member_id']; ?>">
+                        <input type="submit" value="Edit">
+                    </form>
+                </td>
+            </tr>
+            <?php } ?>
+        </table>
+    <?php } ?>
+    
     <h3>Register New Member</h3>
     <form method="post" action="15_member.php">
         <table border="1">
