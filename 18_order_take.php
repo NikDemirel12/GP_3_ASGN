@@ -3,12 +3,16 @@ session_start();
 include("04_db_connect.php");
 
 if (isset($_SESSION['user_id'])) {
-    $user_id = $_SESSION['user_id'];
+    if ($_SESSION['role'] == 'cashier' || $_SESSION['role'] == 'manager') {
+        $user_id = $_SESSION['user_id'];
+    } else {
+        header("Location: 02_login.php");
+        exit();
+    }
 } else {
     header("Location: 02_login.php");
     exit();
 }
-
 
 $disc_sql = "SELECT * FROM discount WHERE discount_id = 1";
 $disc_result = mysqli_query($conn, $disc_sql);

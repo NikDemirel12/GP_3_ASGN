@@ -2,9 +2,14 @@
 session_start();
 include("04_db_connect.php");
 
-// 1. Pastikan user sudah login
+// 1. Pastikan user sudah login dan role cashier
 if (isset($_SESSION['user_id'])) {
-    $user_id = $_SESSION['user_id'];
+    if ($_SESSION['role'] == 'cashier') {
+        $user_id = $_SESSION['user_id'];
+    } else {
+        header("Location: 02_login.php");
+        exit();
+    }
 } else {
     header("Location: 02_login.php");
     exit();

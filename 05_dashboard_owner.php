@@ -4,12 +4,17 @@ include("04_db_connect.php");
 
 // 1. Pastikan user dah log masuk
 if (isset($_SESSION['user_id'])) {
-    $user_id = $_SESSION['user_id'];
-    
+    if ($_SESSION['role'] == 'owner') {
+        $user_id = $_SESSION['user_id'];
+    } else {
+        header("Location: 02_login.php");
+        exit();
+    }
 } else {
     header("Location: 02_login.php");
     exit();
 }
+
 
 // 2. Kira Total Managers dan Total Cashiers dari jadual user
 $mgr_sql = "SELECT COUNT(user_id) AS total_managers FROM user WHERE role = 'manager'";

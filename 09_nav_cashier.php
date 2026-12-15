@@ -32,6 +32,12 @@ if (isset($_SESSION['user_id'])) {
                         <input type="submit" value="Sales Report">
                     </form>
                 </td>
+                <td>|</td>
+                <td>
+                    <form method="post" action="24_sales_report_member.php">
+                        <input type="submit" value="Members Report">
+                    </form>
+                </td>
             </tr>
             <tr>
                 <td>

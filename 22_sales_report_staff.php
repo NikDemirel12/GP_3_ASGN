@@ -2,7 +2,7 @@
 session_start();
 include("04_db_connect.php");
 
-// nak block cashier
+// nak block
 if (isset($_SESSION['user_id'])) {
     if ($_SESSION['role'] == 'manager') {
         $user_id = $_SESSION['user_id'];
