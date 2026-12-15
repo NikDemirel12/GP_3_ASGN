@@ -157,7 +157,7 @@ if(isset($_POST['login'])){
 <h2>Staff Login</h2>
 
 <?php
-if($error!=""){
+if($error==""){
     echo "<p style='color:red;'>$error</p>";
 }
 ?>
