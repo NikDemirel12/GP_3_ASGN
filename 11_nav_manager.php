@@ -40,7 +40,19 @@ if (isset($_SESSION['user_id'])) {
         <td>|</td>
         <td>
             <form method="post" action="22_sales_report_staff.php">
-            <input type="submit" value="Reports">
+            <input type="submit" value="Staff Reports">
+            </form>
+        </td>
+        <td>|</td>
+        <td>
+            <form method="post" action="23_sales_report_product.php">
+            <input type="submit" value="Product Reports">
+            </form>
+        </td>
+        <td>|</td>
+        <td>
+            <form method="post" action="24_sales_report_member.php">
+            <input type="submit" value="Member Reports">
             </form>
         </td>
         <td>|</td>
